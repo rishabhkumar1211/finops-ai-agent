@@ -1,83 +1,58 @@
-import { useState, useRef, useEffect } from "react";
-
-const SUGGESTIONS = [
-  "Which invoices are overdue and what is the total?",
-  "Calculate GST on 48,000 at 12%",
-  "When is GSTR-3B due in January 2027?",
-];
+import { useEffect, useState } from "react";
+import Kpis from "./components/Kpis";
+import InvoiceTable from "./components/InvoiceTable";
+import { Aging, Deadlines, TopOverdue } from "./components/Insights";
+import Chat from "./components/Chat";
 
 export default function App() {
-  const [messages, setMessages] = useState([]); // {role, content, trace?}
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const endRef = useRef(null);
+  const [summary, setSummary] = useState(null);
+  const [invoices, setInvoices] = useState([]);
+  const [status, setStatus] = useState("");
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState("");
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, loading]);
+  useEffect(() => {
+    fetch("/api/summary").then((r) => r.json()).then(setSummary).catch(() => setError("Could not load dashboard data."));
+  }, []);
 
-  async function send(text) {
-    const content = text.trim();
-    if (!content || loading) return;
-    const next = [...messages, { role: "user", content }];
-    setMessages(next);
-    setInput("");
+  useEffect(() => {
+    const p = new URLSearchParams();
+    if (status) p.set("status", status);
+    if (query) p.set("q", query);
     setLoading(true);
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })) }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Request failed");
-      setMessages([...next, { role: "assistant", content: data.reply, trace: data.trace }]);
-    } catch (e) {
-      setMessages([...next, { role: "assistant", content: `Error: ${e.message}` }]);
-    } finally {
-      setLoading(false);
-    }
-  }
+    const t = setTimeout(() => {
+      fetch(`/api/invoices?${p}`).then((r) => r.json()).then((d) => setInvoices(d.invoices)).catch(() => setError("Could not load invoices.")).finally(() => setLoading(false));
+    }, query ? 250 : 0);
+    return () => clearTimeout(t);
+  }, [status, query]);
 
   return (
-    <div className="app">
-      <header>
-        <h1>FinOps AI Agent</h1>
-        <p>Claude + tool calling + MCP server over invoice and compliance data</p>
+    <div className="shell">
+      <header className="topbar">
+        <div className="brand">
+          <span className="logo" aria-hidden="true">F</span>
+          <div><strong>FinOps Desk</strong><span className="sub">{summary?.company?.name ?? "Loading…"}</span></div>
+        </div>
+        <span className="demo-tag">Demo data · refreshes daily</span>
       </header>
 
-      <main>
-        {messages.length === 0 && (
-          <div className="suggestions">
-            {SUGGESTIONS.map((s) => (
-              <button key={s} onClick={() => send(s)}>{s}</button>
-            ))}
-          </div>
-        )}
-        {messages.map((m, i) => (
-          <div key={i} className={`msg ${m.role}`}>
-            <div className="bubble">{m.content}</div>
-            {m.trace?.length > 0 && (
-              <details className="trace">
-                <summary>{m.trace.length} tool call(s)</summary>
-                {m.trace.map((t, j) => (
-                  <pre key={j}>{t.tool}({JSON.stringify(t.input)}){"\n"}{t.output}</pre>
-                ))}
-              </details>
-            )}
-          </div>
-        ))}
-        {loading && <div className="msg assistant"><div className="bubble">Thinking…</div></div>}
-        <div ref={endRef} />
+      <main className="layout">
+        <div className="main-col">
+          {error && <div className="alert">{error}</div>}
+          {summary && <Kpis kpis={summary.kpis} />}
+          <InvoiceTable invoices={invoices} status={status} setStatus={setStatus} query={query} setQuery={setQuery} loading={loading} onAsk={setPending} />
+          {summary && (
+            <div className="grid2">
+              <Aging aging={summary.aging} />
+              <Deadlines deadlines={summary.deadlines} />
+            </div>
+          )}
+          {summary && <TopOverdue rows={summary.topOverdue} onAsk={setPending} />}
+        </div>
+        <Chat ai={summary?.ai} pending={pending} clearPending={() => setPending("")} />
       </main>
-
-      <div className="composer">
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && send(input)}
-          placeholder="Ask about invoices, GST or filing deadlines…"
-        />
-        <button onClick={() => send(input)} disabled={loading}>Send</button>
-      </div>
     </div>
   );
 }

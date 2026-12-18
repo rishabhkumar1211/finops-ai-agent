@@ -1,49 +1,64 @@
-# FinOps AI Agent
+# FinOps Desk: AI finance assistant for small businesses
 
-An AI agent for finance and compliance teams, built with **Node.js, React and the Claude API**.
-Ask questions in plain English; the agent decides which tools to call, reads the results and answers.
+A working prototype of a finance-operations desk for a small Indian business (demo company: *Northwind Supplies Pvt Ltd*).
+It tracks receivables, GST and compliance deadlines, and includes an AI assistant that answers questions and drafts payment reminders by calling tools over an **MCP server**.
 
-## How it works
+## Real-world scenario
+
+A finance manager starts the day and needs to know: *who owes us money, what should I chase first, what is our GST position, and what is due soon?*
+
+| Need | Where |
+|---|---|
+| Cash tied up, overdue amount, collections, GST payable | Dashboard KPIs |
+| Invoice list with filters and search | Invoices table |
+| How late is the money? | Receivables aging |
+| Statutory filings (TDS, GSTR-1, GSTR-3B) | Upcoming compliance |
+| "What should I chase first?", "Draft a firm reminder for INV-2407", "Client risk for Delta Logistics" | AI assistant |
+
+## Architecture
 
 ```
-React chat UI  ->  Express API  ->  Agent loop (Claude tool calling)  ->  MCP server (stdio)
-                                                                              |
-                                                       invoices, GST calculator, compliance calendar
+React dashboard (Vite)
+   |-- GET /api/summary, /api/invoices  --> lib/analytics.js + lib/data.js
+   '-- POST /api/chat --> agent loop (lib/agent.js: Groq / Gemini / OpenRouter / Claude, tool calling)
+                               |
+                         MCP client  <--in-memory transport-->  MCP server (lib/mcp.js)
+                                                                   '-- 8 tools (lib/tools.js)
 ```
 
-- **MCP server** (`server/mcp-server.js`): exposes read-only tools (`calculate_gst`, `get_invoice`, `list_invoices`, `get_compliance_deadlines`) so the agent can work with company data safely.
-- **Agent loop** (`server/agent.js`): discovers tools from the MCP server at runtime, sends them to Claude, executes `tool_use` calls through MCP and feeds results back until Claude gives a final answer (max 8 steps).
-- **React client** (`client/`): chat UI that also shows each tool call for transparency.
+- **Tools (MCP):** `list_invoices`, `get_invoice`, `get_client_summary`, `receivables_aging`, `calculate_gst`, `gst_summary`, `compliance_deadlines`, `draft_payment_reminder`.
+- **Safety by design:** the agent can only read data and draft text. It cannot send email or change records.
+- **Same tools over stdio:** `npm run mcp` starts a standard MCP server you can plug into Claude Desktop or any MCP client.
+- **Serverless-ready:** `api/*.js` run as Vercel functions; `server/dev.js` mounts the same handlers locally.
+- **Demo data:** generated relative to today (see `lib/data.js`), so there are always overdue and upcoming items. Replace it with PostgreSQL/MongoDB queries for real use.
 
-## Run it
+## Run locally
 
 ```bash
 npm run install:all
-cp .env.example .env      # pick LLM_PROVIDER and add that provider's API key
-npm run dev               # API on :4000, UI on :5173
-npm run test:mcp          # checks the MCP server without an API key
+cp .env.example .env     # set GROQ_API_KEY (or another provider)
+npm run dev              # API :4000, UI :5173
+npm test                 # offline smoke test (mock LLM)
 ```
 
-## LLM providers (free options included)
+## Deploy to Vercel
 
-Set `LLM_PROVIDER` in `.env`:
+1. Push this repo to GitHub (already done if you are reading this there).
+2. On vercel.com: **Add New → Project → Import** the repo. Leave the framework as "Other"; `vercel.json` sets the build.
+3. Add environment variables: `LLM_PROVIDER=groq`, `GROQ_API_KEY=<your key>` (optionally `LLM_MODEL`).
+4. Deploy. The dashboard works without a key; the assistant needs one.
 
-| Provider | Value | Key variable | Free key from |
-|---|---|---|---|
-| Claude | `anthropic` | `ANTHROPIC_API_KEY` | console.anthropic.com |
-| Groq | `groq` | `GROQ_API_KEY` | console.groq.com |
-| Google Gemini | `gemini` | `GEMINI_API_KEY` | aistudio.google.com |
-| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | openrouter.ai |
+## Providers
 
-Groq, Gemini and OpenRouter are used through their OpenAI-compatible APIs. Free-tier model names change, so set `LLM_MODEL` if a default is retired.
+| Provider | `LLM_PROVIDER` | Key |
+|---|---|---|
+| Groq (default, free tier) | `groq` | `GROQ_API_KEY` |
+| Google Gemini | `gemini` | `GEMINI_API_KEY` |
+| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` |
+| Claude | `anthropic` | `ANTHROPIC_API_KEY` |
 
-## Example questions
-- Which invoices are overdue and what is the total?
-- Calculate GST on 48,000 at 12%
-- When is GSTR-3B due in January 2027?
+Free-tier model names change; override with `LLM_MODEL` if a default is retired.
 
-## Next steps
-- Replace mock data with PostgreSQL/MongoDB
-- Add RAG over tax documents (pgvector)
-- Auth and per-tool permissions on the MCP server
-- Streaming responses
+## Production roadmap
+
+Real database, authentication and per-role permissions on the MCP server, audit log of tool calls, send-with-approval for reminders, bank/ERP integrations, RAG over tax circulars.
