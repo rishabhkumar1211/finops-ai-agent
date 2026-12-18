@@ -19,10 +19,23 @@ React chat UI  ->  Express API  ->  Agent loop (Claude tool calling)  ->  MCP se
 
 ```bash
 npm run install:all
-cp .env.example .env      # add your ANTHROPIC_API_KEY
+cp .env.example .env      # pick LLM_PROVIDER and add that provider's API key
 npm run dev               # API on :4000, UI on :5173
 npm run test:mcp          # checks the MCP server without an API key
 ```
+
+## LLM providers (free options included)
+
+Set `LLM_PROVIDER` in `.env`:
+
+| Provider | Value | Key variable | Free key from |
+|---|---|---|---|
+| Claude | `anthropic` | `ANTHROPIC_API_KEY` | console.anthropic.com |
+| Groq | `groq` | `GROQ_API_KEY` | console.groq.com |
+| Google Gemini | `gemini` | `GEMINI_API_KEY` | aistudio.google.com |
+| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | openrouter.ai |
+
+Groq, Gemini and OpenRouter are used through their OpenAI-compatible APIs. Free-tier model names change, so set `LLM_MODEL` if a default is retired.
 
 ## Example questions
 - Which invoices are overdue and what is the total?
