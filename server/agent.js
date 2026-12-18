@@ -13,7 +13,7 @@ Never guess numbers: call a tool. Be concise and show amounts in INR.`;
 
 // Free-tier friendly presets. Model names change over time: override with LLM_MODEL if needed.
 const PRESETS = {
-  groq: { baseUrl: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile", keyVar: "GROQ_API_KEY" },
+  groq: { baseUrl: "https://api.groq.com/openai/v1", model: "openai/gpt-oss-120b", keyVar: "GROQ_API_KEY" },
   gemini: { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.0-flash", keyVar: "GEMINI_API_KEY" },
   openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "meta-llama/llama-3.3-70b-instruct:free", keyVar: "OPENROUTER_API_KEY" },
 };
