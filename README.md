@@ -59,6 +59,22 @@ npm test                 # offline smoke test (mock LLM)
 
 Free-tier model names change; override with `LLM_MODEL` if a default is retired.
 
+## Also available as an agent skill
+
+The same finance workflow ships as a [SKILL.md](https://www.agensi.io/learn/skill-md-format-reference) skill in `skill/finops-desk/`, so it can run inside Claude Code, Codex, Cursor and other agents that support skills, and be listed on skill marketplaces such as Agensi.
+
+- `SKILL.md`: instructions, requirements and rules for the buyer's agent
+- `scripts/finops.mjs`: one self-contained, read-only Node.js 18+ script (no dependencies, about 13 KB) that reads `invoices.csv` / `bills.csv` and prints JSON for summary, aging, client risk, GST, deadlines, reminder drafts and GST maths
+- `references/`: CSV format, GST/compliance limits, reminder tone playbook
+
+```bash
+npm run package:skill     # builds dist/finops-desk-skill.zip with SKILL.md at the zip root
+node skill/finops-desk/scripts/finops.mjs demo invoices > invoices.csv   # try it with sample data
+node skill/finops-desk/scripts/finops.mjs summary
+```
+
+The skill is read-only: it drafts reminders but never sends email or edits files.
+
 ## Production roadmap
 
 Real database, authentication and per-role permissions on the MCP server, audit log of tool calls, send-with-approval for reminders, bank/ERP integrations, RAG over tax circulars.
