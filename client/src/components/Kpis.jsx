@@ -1,11 +1,11 @@
 import { shortInr } from "../format";
 
-export default function Kpis({ kpis }) {
+export default function Kpis({ kpis, hasBills }) {
   const items = [
     { label: "Outstanding", value: shortInr(kpis.outstanding), hint: `${kpis.openCount} open invoices` },
     { label: "Overdue", value: shortInr(kpis.overdue), hint: `${kpis.overdueCount} invoices past due`, tone: "danger" },
     { label: "Collected this month", value: shortInr(kpis.collectedThisMonth), hint: "Payments received", tone: "good" },
-    { label: "GST payable (this month)", value: shortInr(kpis.gstPayable), hint: "Output GST minus input credit" },
+    { label: "GST payable (this month)", value: shortInr(kpis.gstPayable), hint: hasBills ? "Output GST minus input credit" : "Output GST (no vendor bills uploaded)" },
   ];
   return (
     <section className="kpis" aria-label="Key figures">

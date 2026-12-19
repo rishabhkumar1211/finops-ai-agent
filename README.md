@@ -3,34 +3,37 @@
 A working prototype of a finance-operations desk for a small Indian business (demo company: *Northwind Supplies Pvt Ltd*).
 It tracks receivables, GST and compliance deadlines, and includes an AI assistant that answers questions and drafts payment reminders by calling tools over an **MCP server**.
 
-## Real-world scenario
+## What it does
 
-A finance manager starts the day and needs to know: *who owes us money, what should I chase first, what is our GST position, and what is due soon?*
+Upload an export of your sales invoices (and optionally vendor bills) from Tally, Zoho Books, Vyapar, Busy or Excel. FinOps Desk then gives you:
 
-| Need | Where |
+| Question | Where |
 |---|---|
-| Cash tied up, overdue amount, collections, GST payable | Dashboard KPIs |
-| Invoice list with filters and search | Invoices table |
-| How late is the money? | Receivables aging |
-| Statutory filings (TDS, GSTR-1, GSTR-3B) | Upcoming compliance |
-| "What should I chase first?", "Draft a firm reminder for INV-2407", "Client risk for Delta Logistics" | AI assistant |
+| How much money is owed, how much is overdue, what came in this month? | Dashboard figures |
+| Which invoices, from whom, how late? | Searchable invoice table |
+| How old is the unpaid money? | Receivables aging |
+| What is my GST position and what is due soon? | GST figure and compliance dates |
+| "What should I chase first?", "Draft a firm reminder for INV-2407", "Is Delta Logistics a credit risk?" | AI assistant |
+
+**Your data, not demo data.** Files are parsed in the browser (CSV or .xlsx, up to 5 MB). Column names from common accounting exports are recognised automatically (customer / party name, invoice date, taxable value, GST %, balance due and many more), dates in DD/MM/YYYY are understood, and rows that cannot be read are listed instead of silently dropped. Partial payments are supported through a balance column. A "Try with demo data" button is there for a quick look, and `examples/` contains sample files you can upload.
+
+**Privacy.** The dashboard is computed locally and nothing is saved on a server. When you ask the AI assistant something, the uploaded data is sent with that request to the AI provider you configured (Groq, Gemini, OpenRouter or Anthropic) so it can answer. Do not upload data you are not comfortable sharing with that provider. The app code does not store or log the data; your hosting platform may log request metadata.
+
+**Limits today.** No credit notes, multi-currency, or HSN-based GST rates; GST and compliance dates are indicative. Reminders are drafts only: the assistant cannot send email or change records.
 
 ## Architecture
 
 ```
-React dashboard (Vite)
-   |-- GET /api/summary, /api/invoices  --> lib/analytics.js + lib/data.js
-   '-- POST /api/chat --> agent loop (lib/agent.js: Groq / Gemini / OpenRouter / Claude, tool calling)
-                               |
-                         MCP client  <--in-memory transport-->  MCP server (lib/mcp.js)
-                                                                   '-- 8 tools (lib/tools.js)
+Browser: upload CSV/XLSX -> lib/csv.js (validate) -> lib/core.js (dashboard, computed locally)
+   '-- POST /api/chat { messages, data } --> validate (lib/sanitize.js)
+          --> agent loop (lib/agent.js: Groq / Gemini / OpenRouter / Claude, tool calling)
+                 --> MCP client <--in-memory--> MCP server over THIS dataset (lib/mcp.js)
+                          '-- 8 read-only tools (lib/tools.js)
 ```
 
 - **Tools (MCP):** `list_invoices`, `get_invoice`, `get_client_summary`, `receivables_aging`, `calculate_gst`, `gst_summary`, `compliance_deadlines`, `draft_payment_reminder`.
-- **Safety by design:** the agent can only read data and draft text. It cannot send email or change records.
-- **Same tools over stdio:** `npm run mcp` starts a standard MCP server you can plug into Claude Desktop or any MCP client.
+- **Same tools over stdio:** `node server/mcp-stdio.js [invoices.csv] [bills.csv]` runs a standard MCP server on your own CSV for Claude Desktop or any MCP client.
 - **Serverless-ready:** `api/*.js` run as Vercel functions; `server/dev.js` mounts the same handlers locally.
-- **Demo data:** generated relative to today (see `lib/data.js`), so there are always overdue and upcoming items. Replace it with PostgreSQL/MongoDB queries for real use.
 
 ## Run locally
 
@@ -75,6 +78,6 @@ node skill/finops-desk/scripts/finops.mjs summary
 
 The skill is read-only: it drafts reminders but never sends email or edits files.
 
-## Production roadmap
+## Roadmap
 
-Real database, authentication and per-role permissions on the MCP server, audit log of tool calls, send-with-approval for reminders, bank/ERP integrations, RAG over tax circulars.
+Persistent storage with login, live sync with Zoho Books / Tally, sending reminders after explicit approval (with a log), credit notes and HSN-based GST rates, GSTR-2B reconciliation, audit log of tool calls.

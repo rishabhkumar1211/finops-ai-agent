@@ -2,7 +2,7 @@ import { inr, fmtDate } from "../format";
 
 const FILTERS = [["", "All"], ["overdue", "Overdue"], ["pending", "Pending"], ["paid", "Paid"]];
 
-export default function InvoiceTable({ invoices, status, setStatus, query, setQuery, loading, onAsk }) {
+export default function InvoiceTable({ invoices, status, setStatus, query, setQuery, onAsk }) {
   return (
     <section className="panel">
       <div className="panel-head">
@@ -22,13 +22,12 @@ export default function InvoiceTable({ invoices, status, setStatus, query, setQu
             <tr><th>Invoice</th><th>Client</th><th className="num">Amount (incl. GST)</th><th>Due</th><th>Status</th><th></th></tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan="6" className="muted pad">Loading…</td></tr>}
-            {!loading && invoices.length === 0 && <tr><td colSpan="6" className="muted pad">No invoices match.</td></tr>}
+            {invoices.length === 0 && <tr><td colSpan="6" className="muted pad">No invoices match.</td></tr>}
             {invoices.map((i) => (
               <tr key={i.id}>
                 <td><strong>{i.id}</strong><div className="sub">{i.description}</div></td>
                 <td>{i.client}</td>
-                <td className="num">{inr(i.total)}<div className="sub">GST {i.gstRate}%</div></td>
+                <td className="num">{inr(i.total)}<div className="sub">{i.partiallyPaid ? `${inr(i.outstanding)} still due` : `GST ${i.gstRate}%`}</div></td>
                 <td>{fmtDate(i.dueDate)}{i.daysOverdue > 0 && <div className="sub late">{i.daysOverdue} days late</div>}</td>
                 <td><span className={`pill ${i.status}`}>{i.status}</span></td>
                 <td className="actions">

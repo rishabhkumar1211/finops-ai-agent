@@ -14,7 +14,7 @@ function Rich({ text }) {
   ));
 }
 
-export default function Chat({ ai, pending, clearPending }) {
+export default function Chat({ ai, data, pending, clearPending }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -30,7 +30,7 @@ export default function Chat({ ai, pending, clearPending }) {
     try {
       const res = await fetch("/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })), data: { invoices: data.invoices, bills: data.bills, company: data.company || "" } }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Request failed");
@@ -45,7 +45,7 @@ export default function Chat({ ai, pending, clearPending }) {
   return (
     <aside className="chat" aria-label="AI assistant">
       <div className="chat-head">
-        <div><h2>AI assistant</h2><span className="sub">Reads your invoices via MCP tools. Drafts only, never sends.</span></div>
+        <div><h2>AI assistant</h2><span className="sub">Answers from your uploaded data via MCP tools. Drafts only, never sends.</span></div>
         <span className={`status ${ai?.ready ? "ok" : "off"}`}>{ai?.ready ? "Online" : "Not configured"}</span>
       </div>
       <div className="chat-body">

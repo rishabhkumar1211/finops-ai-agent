@@ -45,7 +45,7 @@ export function TopOverdue({ rows, onAsk }) {
         {rows.map((r) => (
           <li key={r.id}>
             <div><strong>{r.client}</strong><div className="sub">{r.id} · {r.daysOverdue} days overdue</div></div>
-            <div className="att-right"><strong>{inr(r.total)}</strong>
+            <div className="att-right"><strong>{inr(r.outstanding)}</strong>
               <button className="link" onClick={() => onAsk(`Draft a ${r.daysOverdue > 30 ? "firm" : "polite"} payment reminder for ${r.id}`)}>Draft reminder</button>
             </div>
           </li>
