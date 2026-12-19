@@ -32,9 +32,9 @@ export default function Chat({ ai, data, pending, clearPending }) {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })), data: { invoices: data.invoices, bills: data.bills, company: data.company || "" } }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Request failed");
-      setMessages([...next, { role: "assistant", content: data.reply || "(no answer)", trace: data.trace }]);
+      const reply = await res.json().catch(() => ({ error: `Server error (${res.status})` }));
+      if (!res.ok) throw new Error(reply.error || "Request failed");
+      setMessages([...next, { role: "assistant", content: reply.reply || "(no answer)", trace: reply.trace }]);
     } catch (e) {
       setMessages([...next, { role: "assistant", content: e.message, error: true }]);
     } finally { setLoading(false); }
