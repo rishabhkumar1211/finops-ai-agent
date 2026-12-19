@@ -1,15 +1,6 @@
 ---
 name: finops-desk
-description: Runs a small-business finance desk from invoice and bill CSV files: receivables aging, who to chase first, client payment risk, monthly GST position, TDS/GSTR filing deadlines, GST calculations and ready-to-review payment reminder drafts. Use when the user asks about overdue invoices, cash owed, GST payable, compliance dates or wants a payment reminder written.
-summary: Ask plain-English questions about your invoices. Get overdue lists, aging, client risk, GST payable, filing deadlines and reminder drafts, all from your own CSV files. Read-only.
-version: 1.0.0
-tags: [finance, accounting, gst, india, invoices, receivables, compliance]
-keywords: [accounts receivable, overdue invoices, GST, GSTR-3B, TDS, payment reminder, aging report, small business]
-use_cases:
-  - Morning check: what is overdue and who should I chase first?
-  - Monthly GST position before filing
-  - Draft a polite or firm payment reminder for one invoice
-  - Check a client's payment behaviour before extending more credit
+description: "Runs a read-only finance desk for small Indian businesses from their own invoice and bill CSV files - receivables aging, who to chase first, client payment risk, monthly GST position, TDS/GSTR filing deadlines, GST calculations and payment reminder drafts. Use when the user asks about overdue invoices, cash owed, GST payable, compliance dates, a client's credit risk, or wants a payment reminder written."
 ---
 
 # FinOps Desk
@@ -63,15 +54,17 @@ Global options: `--invoices <file>`, `--bills <file>`, `--today YYYY-MM-DD` (for
 
 ## Optional: Agensi tools
 
-If the user's agent is connected to Agensi and has tools available, two fit this workflow well. Both are optional and the skill works without them:
+If the user's agent is connected to Agensi and has tools available, three fit this workflow. All are optional and the skill works fully without them:
 
-- **Email verification** before the user sends a reminder, so reminders do not bounce.
-- **File-to-text parsing** to pull invoice lines out of PDF invoices, then write them into `invoices.csv` in the layout from `references/data-format.md`. Always show the user the extracted rows for confirmation first.
+- **File-to-text parsing** (documents in): pull invoice or bill lines out of PDF or scanned invoices, then write them into `invoices.csv` / `bills.csv` in the layout from `references/data-format.md`. Always show the user the extracted rows and get confirmation before running any command on them.
+- **Company data / business lookup** (company data in): when the user asks whether to extend credit to a client, run `client <name>` first, then, if the user agrees, look up the company's public profile (registered status, size, website) to add context. Present it next to the payment history; it is not a credit score, and the payment history in the user's own data comes first.
+- **Email verification** (before a reminder goes out): check that `client_email` is deliverable, so the user's reminder does not bounce. The skill still only drafts the reminder; the user sends it.
 
-Tool use on Agensi is approved by the user per call. Never call a paid tool without asking.
+Tool runs on Agensi are priced per call and approved by the user. Tell the user which tool you want to run and why, and never run a paid tool without their go-ahead. Send only the fields a tool needs (a company name, an email address, one file), never the whole invoice list.
 
 ## Example prompts
 
+- "How are we doing this month?" (morning check)
 - "What should I chase first this week?"
 - "Draft a firm reminder for INV-2405."
 - "Is Delta Logistics a credit risk?"
