@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export const SHARED = ["csv.js", "core.js", "xlsx.js"];
+export const SHARED = ["csv.js", "core.js", "xlsx.js", "knowledge.js"];
 const dest = path.resolve("skill/finops-desk/scripts/lib");
 const check = process.argv.includes("--check");
 const stale = [];

@@ -3,6 +3,7 @@ import Kpis from "./components/Kpis";
 import InvoiceTable from "./components/InvoiceTable";
 import { Aging, Deadlines, TopOverdue } from "./components/Insights";
 import Chat from "./components/Chat";
+import ChaseList from "./components/ChaseList";
 import Onboarding from "./components/Onboarding";
 import { buildDataset, dashboard, demoBase, sortInvoices } from "../../lib/core.js";
 
@@ -51,6 +52,7 @@ export default function App() {
             <Aging aging={dash.aging} />
             <Deadlines deadlines={dash.deadlines} />
           </div>
+          <ChaseList ds={ds} />
           <TopOverdue rows={dash.topOverdue} onAsk={setPending} />
         </div>
         <Chat ai={ai} data={data} pending={pending} clearPending={() => setPending("")} />

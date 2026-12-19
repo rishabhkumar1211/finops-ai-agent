@@ -1,6 +1,6 @@
 # GST and compliance notes
 
-These notes explain what the script computes and where its limits are. They are general information, not tax advice.
+These notes explain what the script computes and where its limits are. They are general information, not tax advice. For rule questions (due dates, QRMP, MSME 45-day rule, 43B(h), 180-day ITC reversal), use `ask "<question>"`, which returns curated notes with official sources.
 
 ## What the script computes
 

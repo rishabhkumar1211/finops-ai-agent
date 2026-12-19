@@ -40,6 +40,35 @@ fs.writeFileSync(path.join(dir, "invoices.csv"), execFileSync("node", [CLI, "dem
 s = JSON.parse(execFileSync("node", [CLI, "summary", ...T], { cwd: dir, encoding: "utf8" }));
 assert.ok(s.openCount > 0 && !s.dataWarnings);
 
+// Chase: one email per client, escalation, cooldown via the log, record-sent writes only the log.
+const cdir = fs.mkdtempSync(path.join(os.tmpdir(), "finops-chase-"));
+fs.copyFileSync(path.join(dir, "invoices.csv"), path.join(cdir, "invoices.csv"));
+const inC = (args, today = "2026-12-19") => JSON.parse(execFileSync("node", [CLI, ...args, "--today", today], { cwd: cdir, encoding: "utf8" }));
+let c = inC(["chase", "--udyam", "UDYAM-MH-01-0001234", "--pay", "UPI northwind@okhdfc"]);
+assert.ok(c.ready.length >= 3); assert.equal(c.ready[0].tone, "final notice");
+assert.ok(c.ready[0].body.includes("MSMED Act") && c.ready[0].body.includes("UPI northwind@okhdfc"));
+assert.ok(!c.ready.find((r) => r.tone === "friendly").body.includes("MSMED Act")); // legal line only from the firm stage
+const first = c.ready.find((r) => r.tone === "friendly").client;
+inC(["record-sent", first]);
+assert.ok(fs.readFileSync(path.join(cdir, "chase-log.csv"), "utf8").includes(first));
+c = inC(["chase"]); assert.ok(c.skipped.some((s) => s.client === first && s.nextOn === "2026-12-26"));
+c = inC(["chase"], "2026-12-27"); assert.equal(c.ready.find((r) => r.client === first).tone, "firm"); // unanswered -> escalates
+assert.deepEqual(fs.readdirSync(cdir).sort(), ["chase-log.csv", "invoices.csv"]);
+assert.ok(runErr("chase", "--udyam", "12345", "--invoices", path.join(cdir, "invoices.csv")).error.includes("Udyam"));
+
+// Contacts file fills emails missing from a Tally outstanding report.
+c = run("chase", "--invoices", path.join(FX, "tally-bills-receivable.xlsx"), "--contacts", path.join(FX, "tally-debtors-contacts.xlsx"));
+assert.ok(c.ready.every((r) => !r.needsEmail)); assert.ok(c.ready.find((r) => r.client === "Delta Logistics").body.startsWith("Dear Sanjay Verma"));
+
+// Rules lookup: sourced notes, and nothing (not a guess) for questions it does not cover.
+const a = run("ask", "client paying after 60 days can I charge interest");
+assert.equal(a.notes[0].id, "msme-delayed-payment"); assert.ok(a.notes[0].sources[0].startsWith("https://"));
+assert.equal(run("ask", "what is the gst rate on shoes").notes.length, 0);
+const dl = run("deadlines", "--filer", "quarterly", "--state", "Karnataka", "--count", "12");
+assert.ok(dl.deadlines.some((d) => d.filing === "GSTR-3B (quarterly)" && d.dueDate === "2027-01-22"));
+assert.ok(dl.deadlines.some((d) => d.filing === "PMT-06 tax payment" && d.dueDate === "2026-12-25"));
+assert.ok(JSON.parse(execFileSync("node", [CLI, "deadlines", "--today", "2027-04-02"], { encoding: "utf8" })).deadlines.some((d) => d.filing === "TDS payment" && d.dueDate === "2027-04-30"));
+
 // Clear errors.
 assert.ok(runErr("summary", "--invoices", "nope.csv").error.includes("not found"));
 assert.ok(runErr("remind", "INV-000103", "--invoices", path.join(FX, "zoho-invoices.csv")).error.includes("already paid"));

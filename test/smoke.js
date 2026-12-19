@@ -30,6 +30,11 @@ const demo = buildDataset(demoBase());
 const tools = Object.fromEntries(makeTools(demo).map((t) => [t.name, t]));
 assert.ok(tools.list_invoices.run({ status: "overdue" }).count > 0);
 assert.equal(tools.draft_payment_reminder.run({ invoiceId: "INV-2401" }).error, "INV-2401 is already paid");
+const chase = tools.chase_list.run({});
+assert.ok(chase.ready.length > 0 && chase.ready.every((r) => r.invoices.length && r.subject && r.body.includes("Total outstanding")));
+assert.equal(tools.lookup_rules.run({ question: "QRMP GSTR-3B due date in Gujarat" }).notes[0].id.startsWith("qrmp"), true);
+assert.equal(tools.lookup_rules.run({ question: "gst rate on shoes" }).notes.length, 0);
+assert.ok(tools.compliance_deadlines.run({ filer: "quarterly", state: "Delhi", count: 12 }).deadlines.some((d) => d.filing === "GSTR-3B (quarterly)" && d.dueDate.endsWith("-24")));
 
 // --- chat endpoint with mock LLM ---
 const srv = http.createServer((req, res) => {

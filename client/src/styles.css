@@ -37,6 +37,7 @@ tbody tr:hover{background:#f8fafc}
 .pill.paid{background:#d1fae5;color:#065f46}.pill.pending{background:#fef3c7;color:#92400e}.pill.overdue{background:#fee2e2;color:#991b1b}
 .actions{white-space:nowrap;text-align:right}
 .link{border:0;background:none;color:var(--accent);padding:2px 6px;font-weight:500;font-size:13px}
+a.link{text-decoration:none}
 .link:hover{color:var(--accent-d);text-decoration:underline}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .bars{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
@@ -75,7 +76,15 @@ tbody tr:hover{background:#f8fafc}
 .composer button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:0 18px;font-weight:600}
 .composer button:disabled{background:#cbd5e1;cursor:not-allowed}
 @media(max-width:1100px){.layout{grid-template-columns:1fr}.chat{position:static;height:600px}}
-@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.layout{padding:14px}.topbar{padding:10px 14px}.demo-tag{display:none}}
+.chase-item{flex-direction:column}
+.chase-row{display:flex;justify-content:space-between;gap:12px;width:100%}
+.chase-actions{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.chase-preview{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.chase-skipped{opacity:.7}
+.chase-settings{font-size:13px}.chase-settings summary{cursor:pointer;color:var(--accent);font-weight:500}
+.chase-settings[open]{display:flex;flex-direction:column;gap:8px;width:100%;padding-top:4px}
+.pill.stage1{background:#e0f2fe;color:#075985}.pill.stage2{background:#fef3c7;color:#92400e}.pill.stage3{background:#fee2e2;color:#991b1b}
+@media(max-width:760px){.chase-row{flex-direction:column}.chase-actions{justify-content:flex-start}.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.layout{padding:14px}.topbar{padding:10px 14px}.demo-tag{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .topbar-right{display:flex;gap:12px;align-items:center}
 .data-tag{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
