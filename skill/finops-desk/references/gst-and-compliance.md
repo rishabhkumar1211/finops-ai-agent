@@ -5,7 +5,7 @@ These notes explain what the script computes and where its limits are. They are 
 ## What the script computes
 
 - **Output GST** = taxable value × rate for invoices issued in the month.
-- **Input tax credit (ITC)** = GST on vendor bills dated in the month (`bills.csv`). The script assumes every bill is eligible for credit, which is not always true (for example blocked credits, or supplier non-filing).
+- **Input tax credit (ITC)** = GST on vendor bills dated in the month (the `--bills` file). The script assumes every bill is eligible for credit, which is not always true (for example blocked credits, or supplier non-filing).
 - **Net payable** = output GST − input credit. A negative result means unused credit, normally carried forward.
 - **CGST/SGST split** in `gst-calc` assumes an intra-state supply. Inter-state supplies attract IGST equal to the total GST.
 

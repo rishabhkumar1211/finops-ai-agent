@@ -1,0 +1,5 @@
+Invoice Date,Invoice Number,Invoice Status,Customer Name,Due Date,Payment Terms,Total,Balance,Email
+18/10/2026,INV-000101,Overdue,Acme Traders,17/11/2026,Net 30,"₹1,47,500.00","₹47,500.00",accounts@acme.example
+05/12/2026,INV-000102,Sent,Bluewave Retail,04/01/2027,Net 30,"₹53,760.00","₹53,760.00",finance@bluewave.example
+20/11/2026,INV-000103,Paid,Fusion Interiors,20/12/2026,Net 30,"₹85,550.00",₹0.00,accounts@fusion.example
+22/11/2026,INV-000104,Void,Fusion Interiors,22/12/2026,Net 30,"₹10,000.00","₹10,000.00",accounts@fusion.example

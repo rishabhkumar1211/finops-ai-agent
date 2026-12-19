@@ -11,7 +11,7 @@ The script's `remind` command drafts an email. Choose the tone by how late the i
 
 ## Before the user sends
 
-1. Confirm the invoice is really unpaid (payments may not be in the CSV yet).
+1. Confirm the invoice is really unpaid (recent payments may not be in the export yet).
 2. Check the recipient address. If an email-verification tool is available, use it with the user's approval.
 3. Add any context only the user knows (a dispute, a promised payment date).
 

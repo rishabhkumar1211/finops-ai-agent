@@ -15,7 +15,7 @@ Upload an export of your sales invoices (and optionally vendor bills) from Tally
 | What is my GST position and what is due soon? | GST figure and compliance dates |
 | "What should I chase first?", "Draft a firm reminder for INV-2407", "Is Delta Logistics a credit risk?" | AI assistant |
 
-**Your data, not demo data.** Files are parsed in the browser (CSV or .xlsx, up to 5 MB). Column names from common accounting exports are recognised automatically (customer / party name, invoice date, taxable value, GST %, balance due and many more), dates in DD/MM/YYYY are understood, and rows that cannot be read are listed instead of silently dropped. Partial payments are supported through a balance column. A "Try with demo data" button is there for a quick look, and `examples/` contains sample files you can upload.
+**Your data, not demo data.** Files are parsed in the browser (CSV or .xlsx, up to 5 MB). Column names from common accounting exports are recognised automatically (customer / party name, invoice date, taxable value, GST % or split CGST/SGST/IGST, balance due and many more), report title rows above the header are skipped, void and draft invoices are left out, dates in DD/MM/YYYY are understood, and rows that cannot be read are listed instead of silently dropped. Partial payments are supported through a balance column. A "Try with demo data" button is there for a quick look, and `examples/` contains sample files you can upload.
 
 **Privacy.** The dashboard is computed locally and nothing is saved on a server. When you ask the AI assistant something, the uploaded data is sent with that request to the AI provider you configured (Groq, Gemini, OpenRouter or Anthropic) so it can answer. Do not upload data you are not comfortable sharing with that provider. The app code does not store or log the data; your hosting platform may log request metadata.
 
@@ -32,7 +32,7 @@ Browser: upload CSV/XLSX -> lib/csv.js (validate) -> lib/core.js (dashboard, com
 ```
 
 - **Tools (MCP):** `list_invoices`, `get_invoice`, `get_client_summary`, `receivables_aging`, `calculate_gst`, `gst_summary`, `compliance_deadlines`, `draft_payment_reminder`.
-- **Same tools over stdio:** `node server/mcp-stdio.js [invoices.csv] [bills.csv]` runs a standard MCP server on your own CSV for Claude Desktop or any MCP client.
+- **Same tools over stdio:** `node server/mcp-stdio.js [invoices.csv|.xlsx] [bills.csv|.xlsx]` runs a standard MCP server on your own CSV for Claude Desktop or any MCP client.
 - **Serverless-ready:** `api/*.js` run as Vercel functions; `server/dev.js` mounts the same handlers locally.
 
 ## Run locally
@@ -67,13 +67,14 @@ Free-tier model names change; override with `LLM_MODEL` if a default is retired.
 The same finance workflow ships as a [SKILL.md](https://www.agensi.io/learn/skill-md-format-reference) skill in `skill/finops-desk/`, so it can run inside Claude Code, Codex, Cursor and other agents that support skills, and be listed on skill marketplaces such as Agensi.
 
 - `SKILL.md`: instructions, requirements and rules for the buyer's agent
-- `scripts/finops.mjs`: one self-contained, read-only Node.js 18+ script (no dependencies, about 13 KB) that reads `invoices.csv` / `bills.csv` and prints JSON for summary, aging, client risk, GST, deadlines, reminder drafts and GST maths
-- `references/`: CSV format, GST/compliance limits, reminder tone playbook
+- `scripts/finops.mjs`: read-only Node.js 18+ CLI with no dependencies. It reads the user's own exports as they come out of Tally, Zoho Books, Vyapar, Busy or Excel (CSV or .xlsx, title rows, DD/MM/YYYY and Excel dates, split CGST/SGST/IGST, partial balances, void invoices) and prints JSON for check, summary, aging, client risk, GST, deadlines, reminder drafts and GST maths
+- `scripts/lib/`: the same importer and analytics as the web app (`lib/csv.js`, `lib/core.js`, `lib/xlsx.js`), copied by `npm run sync:skill`; `npm test` fails if the copies drift
+- `references/`: recognised columns and best exports per tool, GST/compliance limits, reminder tone playbook
 
 ```bash
-npm run package:skill     # builds dist/finops-desk-skill.zip with SKILL.md at the zip root
-node skill/finops-desk/scripts/finops.mjs demo invoices > invoices.csv   # try it with sample data
-node skill/finops-desk/scripts/finops.mjs summary
+npm run package:skill     # syncs lib/ and builds dist/finops-desk-skill.zip with SKILL.md at the zip root
+node skill/finops-desk/scripts/finops.mjs check --invoices examples/sample-sales-register.csv   # what was read, and any warnings
+node skill/finops-desk/scripts/finops.mjs summary --invoices examples/sample-sales-register.csv --bills examples/sample-purchase-register.csv
 ```
 
 The skill is read-only: it drafts reminders but never sends email or edits files.

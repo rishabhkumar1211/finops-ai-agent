@@ -11,8 +11,9 @@
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "build": "npm install --prefix client && npm run build --prefix client",
     "mcp": "node server/mcp-stdio.js",
-    "test": "node test/smoke.js",
-    "package:skill": "node tools/package-skill.mjs"
+    "test": "node tools/sync-skill-lib.mjs --check && node test/smoke.js && node test/skill.js",
+    "package:skill": "node tools/sync-skill-lib.mjs && node tools/package-skill.mjs",
+    "sync:skill": "node tools/sync-skill-lib.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.40.0",
